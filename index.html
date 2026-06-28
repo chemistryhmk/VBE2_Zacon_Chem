@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер VBE по химии: Вводный урок</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome для красивых иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white shadow-md py-5 px-4 sm:px-8">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-flask-vial text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Подготовка к VBE по химии</h1>
+                    <p class="text-xs sm:text-sm text-indigo-200">Тренажер первого урока: Основные понятия, законы и вычисления</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleHelpModal()" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-indigo-400"></i> Руководство NŠA
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center max-w-2xl mx-auto my-auto flex flex-col items-center">
+            <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
+                <i class="fa-solid fa-graduation-cap text-4xl text-indigo-600"></i>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">Входное тестирование VBE</h2>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                Этот интерактивный тест содержит <strong>30 вопросов</strong> различного уровня сложности. Вопросы разработаны строго по требованиям литовской экзаменационной программы первого урока (химические расчеты, погрешности, округления до сотых по стандартам NŠA, закон сохранения массы и газовые законы).
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mb-8">
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div class="text-2xl font-bold text-indigo-600">30</div>
+                    <div class="text-xs text-slate-500 mt-1">Вопросов</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div class="text-2xl font-bold text-indigo-600">4</div>
+                    <div class="text-xs text-slate-500 mt-1">Категории</div>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div class="text-2xl font-bold text-emerald-600">22.7</div>
+                    <div class="text-xs text-slate-500 mt-1">V_m дм³/моль</div>
+                </div>
+            </div>
+            <button onclick="startQuiz()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-4 rounded-2xl shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all text-lg">
+                Начать тестирование <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Quiz Container (Hidden initially) -->
+        <div id="quiz-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Side: Questions and State -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <!-- Progress Header -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 flex flex-col gap-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs sm:text-sm font-semibold tracking-wider text-indigo-600 uppercase" id="question-category">Категория</span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-500" id="question-index-label">Вопрос 1 из 30</span>
+                    </div>
+                    <!-- Real progress bar -->
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="progress-bar-fill" class="bg-indigo-600 h-full transition-all duration-300" style="width: 3.33%"></div>
+                    </div>
+                    <!-- Compact Interactive Map of 30 Dots -->
+                    <div class="flex flex-wrap gap-1.5 justify-start max-h-[70px] overflow-y-auto custom-scrollbar pt-1" id="dots-container">
+                        <!-- Filled dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Main Question Card -->
+                <div class="bg-white rounded-3xl shadow-md border border-slate-100 p-6 sm:p-8 flex flex-col gap-6" id="question-card">
+                    <!-- Question Text -->
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug" id="question-text">
+                            Текст вопроса будет здесь...
+                        </h3>
+                    </div>
+
+                    <!-- Answers Wrapper -->
+                    <div id="answers-container" class="flex flex-col gap-3">
+                        <!-- Dynamic content -->
+                    </div>
+
+                    <!-- Actions Panel -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-slate-100">
+                        <div id="answer-status-message" class="text-sm font-medium hidden">
+                            <!-- Correct / Incorrect banner -->
+                        </div>
+                        <div class="flex gap-3 w-full sm:w-auto ml-auto">
+                            <button id="submit-btn" onclick="submitAnswer()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-xl transition-all">
+                                Проверить ответ
+                            </button>
+                            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+                                Следующий <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback & Explanation Card (Hidden by default) -->
+                <div id="explanation-card" class="hidden bg-indigo-50/50 rounded-2xl border border-indigo-100 p-5 sm:p-6 flex flex-col gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-indigo-100 p-2 rounded-lg text-indigo-700">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-indigo-900">Разбор и объяснение:</h4>
+                            <p class="text-sm text-indigo-950 mt-1 leading-relaxed" id="explanation-text">Поясняющий текст...</p>
+                        </div>
+                    </div>
+                    <div id="vbe-tip-box" class="hidden flex items-start gap-3 mt-2 bg-amber-50 rounded-xl border border-amber-100 p-4">
+                        <div class="text-amber-700 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-800">Важно для инспекта VBE:</h5>
+                            <p class="text-xs text-amber-900 mt-0.5 leading-relaxed" id="vbe-tip-text">Экзаменационная подсказка...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Interactive Chemistry Calculator & Periodic Weights & Notepad -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                
+                <!-- Chemistry Calculator Widget -->
+                <div class="bg-slate-900 text-white rounded-2xl shadow-xl p-5 border border-slate-800">
+                    <h4 class="font-bold text-sm text-slate-300 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-calculator text-indigo-400"></i> Химический калькулятор
+                    </h4>
+                    <!-- Display screen -->
+                    <div class="mb-4">
+                        <input id="calc-display" type="text" readonly value="0" class="w-full bg-slate-950 text-right text-emerald-400 font-mono text-xl p-3 rounded-xl border border-slate-800 focus:outline-none">
+                    </div>
+                    <!-- Quick conversions -->
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button onclick="applyQuickConvert('toV')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-800/50 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all" title="Перевести количество вещества (моль) в объем газа при STP (умножить на 22.7)">
+                            n ➔ V (×22.7)
+                        </button>
+                        <button onclick="applyQuickConvert('toN_gas')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-800/50 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all" title="Перевести объем газа при STP в количество вещества (разделить на 22.7)">
+                            V ➔ n (÷22.7)
+                        </button>
+                        <button onclick="applyQuickConvert('toParticles')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-800/50 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all" title="Перевести количество вещества в число частиц Авогадро (умножить на 6.022e23)">
+                            n ➔ N (×Na)
+                        </button>
+                        <button onclick="applyQuickConvert('toMoles')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-800/50 text-[11px] font-semibold py-1.5 px-2 rounded-lg transition-all" title="Перевести число частиц в количество вещества (разделить на 6.022e23)">
+                            N ➔ n (÷Na)
+                        </button>
+                    </div>
+                    <!-- Standard keys -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="clearCalc()" class="bg-rose-900/50 hover:bg-rose-900 text-rose-200 font-bold p-2.5 rounded-lg transition-all text-sm">C</button>
+                        <button onclick="appendCalc('(')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold p-2.5 rounded-lg transition-all text-sm">(</button>
+                        <button onclick="appendCalc(')')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold p-2.5 rounded-lg transition-all text-sm">)</button>
+                        <button onclick="appendCalc('÷')" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold p-2.5 rounded-lg transition-all text-sm">÷</button>
+
+                        <button onclick="appendCalc('7')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">7</button>
+                        <button onclick="appendCalc('8')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">8</button>
+                        <button onclick="appendCalc('9')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">9</button>
+                        <button onclick="appendCalc('×')" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold p-2.5 rounded-lg transition-all text-sm">×</button>
+
+                        <button onclick="appendCalc('4')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">4</button>
+                        <button onclick="appendCalc('5')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">5</button>
+                        <button onclick="appendCalc('6')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">6</button>
+                        <button onclick="appendCalc('-')" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold p-2.5 rounded-lg transition-all text-sm">-</button>
+
+                        <button onclick="appendCalc('1')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">1</button>
+                        <button onclick="appendCalc('2')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">2</button>
+                        <button onclick="appendCalc('3')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">3</button>
+                        <button onclick="appendCalc('+')" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold p-2.5 rounded-lg transition-all text-sm">+</button>
+
+                        <button onclick="appendCalc('0')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm col-span-2">0</button>
+                        <button onclick="appendCalc('.')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold p-2.5 rounded-lg transition-all text-sm">.</button>
+                        <button onclick="calculateResult()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold p-2.5 rounded-lg transition-all text-sm">=</button>
+                    </div>
+                </div>
+
+                <!-- Searchable Atomic Mass database (Ar) NŠA -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col gap-3">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-list-ol text-slate-400"></i> Таблица атомных масс $A_r$ NŠA
+                    </h4>
+                    <p class="text-[11px] text-slate-400 leading-normal">
+                        Официальные значения относительных атомных масс элементов, округленные строго до сотых.
+                    </p>
+                    <input type="text" id="mass-search" oninput="searchElements()" placeholder="Поиск элемента (например: Li, Кислород)..." class="w-full text-xs p-2.5 border border-slate-200 rounded-lg outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50">
+                    <div id="elements-list" class="flex flex-col gap-1.5 max-h-[140px] overflow-y-auto custom-scrollbar pt-1">
+                        <!-- Filled dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Notepad -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col gap-3">
+                    <h4 class="font-bold text-slate-900 flex items-center justify-between text-sm">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-slate-400"></i> Черновик
+                        </span>
+                        <button onclick="clearNotepad()" class="text-xs text-rose-500 hover:text-rose-600 transition-colors font-medium">Очистить</button>
+                    </h4>
+                    <textarea id="notepad" placeholder="Вы можете писать здесь промежуточные вычисления или делать пометки..." class="w-full h-32 p-3 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none outline-none custom-scrollbar bg-slate-50/50"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 max-w-4xl mx-auto flex flex-col gap-8">
+            <div class="text-center flex flex-col items-center">
+                <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-circle-check text-4xl"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Тестирование успешно завершено!</h2>
+                <p class="text-slate-500 mt-2">Ниже представлена комплексная оценка знаний для будущей подготовки к VBE.</p>
+            </div>
+
+            <!-- Score Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-sm text-slate-500 font-medium">Общий результат</div>
+                    <div class="text-4xl font-extrabold mt-2" id="score-text">24 / 30</div>
+                    <div class="text-xs text-slate-400 mt-1" id="percentage-text">80% правильных ответов</div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-sm text-slate-500 font-medium">Оценка готовности к VBE</div>
+                    <div class="text-2xl font-extrabold mt-3" id="vbe-rank-text">Отлично</div>
+                    <div class="text-xs text-slate-400 mt-1">На основе порогов NŠA</div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-sm text-slate-500 font-medium">Темы для повторения</div>
+                    <div class="text-sm font-semibold mt-3 text-rose-500" id="weakest-topic-text">Округление чисел</div>
+                    <div class="text-xs text-slate-400 mt-1">Рекомендуемый фокус</div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="flex flex-col gap-4">
+                <h3 class="font-bold text-slate-900 text-lg">Аналитика по темам урока:</h3>
+                <div id="category-breakdown-container" class="flex flex-col gap-3">
+                    <!-- Category bars dynamically injected -->
+                </div>
+            </div>
+
+            <!-- Footer actions -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4 pt-6 border-t border-slate-100">
+                <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/10">
+                    <i class="fa-solid fa-arrows-rotate"></i> Пройти тест заново
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 text-center border-t border-slate-800">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 Онлайн-подготовка к химии VBE Литвы. Все материалы соответствуют обновленной программе NŠA.</p>
+            <p>Учебное пособие для 12 класса гимназии.</p>
+        </div>
+    </footer>
+
+    <!-- HELPER MODAL -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full max-h-[85vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-book text-indigo-600"></i> Экспресс-справочник к экзамену VBE
+                </h3>
+                <button onclick="toggleHelpModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex flex-col gap-6 text-sm leading-relaxed">
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2">1. Стандартные условия (STP) по регламенту IUPAC в Литве:</h4>
+                    <p class="text-slate-600">
+                        Температура: <strong class="text-slate-900">0 °C (273.15 K)</strong>, Давление: <strong class="text-slate-900">1 бар (100 000 Па)</strong>.<br>
+                        Молярный объем газов при этих условиях составляет строго <strong class="text-indigo-600">22.7 дм³/моль</strong>. Значение 22.4 более не применяется на итоговой аттестации!
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2">2. Точность вычисления молекулярных масс ($M$):</h4>
+                    <p class="text-slate-600">
+                        Все относительные атомные массы должны браться строго из таблицы Менделеева, утвержденной NŠA, и округляться до <strong class="text-slate-900">сотых долей</strong>. Округление до целых ведет к потере баллов.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2">3. Правила значащих цифр (*Reikšminiai skaitmenys*):</h4>
+                    <p class="text-slate-600">
+                        При умножении и делении число значащих цифр в ответе определяется наименее точной исходной величиной. При сложении и вычитании мы смотрим только на число десятичных знаков (цифр после запятой).
+                    </p>
+                </div>
+            </div>
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 text-right rounded-b-3xl">
+                <button onclick="toggleHelpModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all">
+                    Понятно
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ JAVASCRIPT DATABASE & CORE LOGIC -->
+    <script>
+        // Searchable relative atomic masses database NŠA
+        const atomicElements = [
+            { symbol: "H", name: "Водород", mass: 1.01 },
+            { symbol: "Li", name: "Литий", mass: 6.94 },
+            { symbol: "C", name: "Углерод", mass: 12.01 },
+            { symbol: "N", name: "Азот", mass: 14.01 },
+            { symbol: "O", name: "Кислород", mass: 16.00 },
+            { symbol: "Na", name: "Натрий", mass: 22.99 },
+            { symbol: "Mg", name: "Магний", mass: 24.31 },
+            { symbol: "Al", name: "Алюминий", mass: 26.98 },
+            { symbol: "S", name: "Сера", mass: 32.06 },
+            { symbol: "Cl", name: "Хлор", mass: 35.45 },
+            { symbol: "K", name: "Калий", mass: 39.10 },
+            { symbol: "Ca", name: "Кальций", mass: 40.08 },
+            { symbol: "Fe", name: "Железо", mass: 55.85 },
+            { symbol: "Cu", name: "Медь", mass: 63.55 },
+            { symbol: "Ag", name: "Серебро", mass: 107.87 }
+        ];
+
+        // Database of 30 questions (revising bonds/hybridizations/flame tests)
+        const questions = [
+            {
+                id: 1,
+                category: "Значащие цифры и погрешности",
+                type: "single",
+                text: "Сколько значащих цифр содержится в значении концентрации: c(NaOH) = 0,0810 моль/ком³?",
+                options: ["Две", "Три", "Четыре", "Пять"],
+                correct: 1, // index 1 means "Три"
+                explanation: "Нули в начале десятичной дроби (0,0...) никогда не являются значащими. Нули на конце дроби всегда значащие, так как они показывают точность измерительного прибора. Значащие цифры в данном числе: 8, 1, 0.",
+                vbeTip: "Это классический вопрос во вводных тестах VBE. Обязательно помните, что ноль в конце дроби важен для демонстрации точности!"
+            },
+            {
+                id: 2,
+                category: "Значащие цифры и погрешности",
+                type: "single",
+                text: "Ученица рассчитала массу газа, перемножив объем 0,34 дм³ (2 значащие цифры) на плотность 1,1302 г/дм³. Каким должен быть финальный ответ по правилам округления при умножении?",
+                options: ["0,384268 г", "0,384 г", "0,38 г", "0,4 г"],
+                correct: 2,
+                explanation: "При умножении и делении результат округляется до наименьшего количества значащих цифр среди исходных данных. В числе 0,34 — две значащие цифры, в числе 1,1302 — пять. Ответ должен иметь строго 2 значащие цифры: 0,38 г.",
+                vbeTip: "В расчетных задачах с развернутым ответом за неверное округление итогового ответа на основе исходных данных снижают баллы."
+            },
+            {
+                id: 3,
+                category: "Значащие цифры и погрешности",
+                type: "single",
+                text: "При вычислении изменения массы тигля после реакции ученица выполнила вычитание: 12,4 г - 10,12 г. Каким должен быть ответ согласно правилам сложения и вычитания?",
+                options: ["2,28 г", "2,3 г", "2 г", "2,280 г"],
+                correct: 1,
+                explanation: "При сложении и вычитании результат округляется по количеству знаков после запятой у наименее точного числа. Число 12,4 содержит один знак после запятой. Значит, и в ответе должен быть только один знак после запятой: 2,28 г округляется до 2,3 г.",
+                vbeTip: "Обратите внимание: правило сложения и вычитания отличается от правила умножения — здесь мы смотрим на десятичные знаки, а не на значащие цифры!"
+            },
+            {
+                id: 4,
+                category: "Законы химии",
+                type: "single",
+                text: "Чему равен молярный объем любого газа при стандартных условиях (STP) согласно обновленной программе и правилам NŠA в Литве?",
+                options: ["22.4 дм³/моль", "22.7 дм³/моль", "24.0 дм³/моль", "22.7 м³/моль"],
+                correct: 1,
+                explanation: "В соответствии с современными стандартами IUPAC, принятыми в Литве, стандартным давлением для STP является 1 бар (100 000 Па), а не 1 атмосфера. При таком давлении 1 моль идеального газа занимает объем 22,7 дм³/моль (л/моль).",
+                vbeTip: "Использование старой константы 22,4 дм³/моль при расчетах на экзамене VBE приведет к неверному числовому ответу и потере баллов за расчетный этап!"
+            },
+            {
+                id: 5,
+                category: "Основные понятия и величины",
+                type: "single",
+                text: "Чему равна относительная атомная масса лития (Li) согласно официальной таблице периодической системы элементов, используемой на VBE?",
+                options: ["7.00", "6.90", "6.94", "7.0"],
+                correct: 2,
+                explanation: "В официальной экзаменационной таблице масса лития приведена с точностью до сотых и равна 6,94. Округлять ее до целых (до 7) категорически запрещено.",
+                vbeTip: "Все атомные массы на VBE берутся из таблицы и округляются строго до сотых!"
+            },
+            {
+                id: 6,
+                category: "Основные понятия и величины",
+                type: "single",
+                text: "Какое определение моля является абсолютно точным с точки зрения современной метрологии?",
+                options: [
+                    "Порция вещества массой ровно 1 грамм",
+                    "Количество вещества, содержащее столько же структурных единиц, сколько атомов содержится в 0,012 кг изотопа углерода-12",
+                    "Объем любого газа, равный 22.7 литра при комнатной температуре",
+                    "Масса газообразного вещества при нормальном давлении"
+                ],
+                correct: 1,
+                explanation: "Моль — это единица измерения количества вещества, содержащая фиксированное число структурных единиц (постоянная Авогадро), равное числу атомов в 12 граммах (0,012 кг) чистого изотопа углерода-12.",
+                vbeTip: "Это определение проверяется в теоретических вопросах первой части VBE."
+            },
+            {
+                id: 7,
+                category: "Основные понятия и величины",
+                type: "numeric",
+                text: "Рассчитайте молярную массу карбоната лития (Li₂CO₃) в г/моль с точностью до сотых, используя данные таблицы NŠA: Ar(Li)=6.94; Ar(C)=12.01; Ar(O)=16.00.",
+                correct: "73.89",
+                explanation: "M(Li₂CO₃) = 2 * 6.94 + 12.01 + 3 * 16.00 = 13.88 + 12.01 + 48.00 = 73.89 г/моль.",
+                vbeTip: "Не забывайте рассчитывать молярные массы только на основе точных табличных величин."
+            },
+            {
+                id: 8,
+                category: "Значащие цифры и погрешности",
+                type: "multi",
+                text: "Какие из перечисленных нулей в числах являются значащими? Выберите все верные варианты:",
+                options: [
+                    "Нули перед первой значащей цифрой (например, в 0,02)",
+                    "Нули между другими ненулевыми цифрами (например, в 1,005)",
+                    "Нули в конце десятичной дроби (например, в 0,0810)",
+                    "Нули в начале целого числа (например, 05)"
+                ],
+                correct: [1, 2], // indices of correct options
+                explanation: "Нули в начале чисел (например, 0,02 или 05) никогда не являются значащими. Значащими являются нули внутри числа (1,005) и на конце десятичной дроби (0,0810), так как они задают измеренную точность.",
+                vbeTip: "Множественный выбор часто встречается в первой части экзамена VBE."
+            },
+            {
+                id: 9,
+                category: "Интерпретация уравнений",
+                type: "single",
+                text: "Укажите коэффициент перед восстановителем в уравнении реакции: Al + HCl -> AlCl₃ + H₂",
+                options: ["2", "6", "3", "1"],
+                correct: 0, // Al is the reducer, and the balanced equation is 2Al + 6HCl -> 2AlCl3 + 3H2
+                explanation: "Сбалансированное уравнение реакции: 2Al + 6HCl -> 2AlCl₃ + 3H₂. Восстановителем является алюминий (Al), так как его степень окисления повышается с 0 до +3. Коэффициент перед ним равен 2.",
+                vbeTip: "Умение быстро находить окислитель и восстановитель и уравнивать реакции — залог успешного выполнения блока ОВР на VBE."
+            },
+            {
+                id: 10,
+                category: "Основные понятия и величины",
+                type: "numeric",
+                text: "Вычислите количество вещества (моль) сухого газа CO₂, содержащегося в 5.00 дм³ при стандартных условиях (STP). Округлите ответ до трех значащих цифр.",
+                correct: "0.220",
+                explanation: "n(CO₂) = V / V_m = 5.00 дм³ / 22.7 дм³/моль ≈ 0.22026 моль. Округляем до трех значащих цифр на основе значения 5.00 — получаем 0.220 моль.",
+                vbeTip: "Обязательно используйте в вычислении V_m = 22.7!"
+            },
+            {
+                id: 11,
+                category: "Интерпретация уравнений",
+                type: "single",
+                text: "По химическому уравнению синтеза аммиака: N₂ + 3H₂ -> 2NH₃ прореагировало 0.45 моль водорода. Какое количество вещества (моль) аммиака при этом образовалось?",
+                options: ["0.45 моль", "0.30 моль", "0.90 моль", "0.15 моль"],
+                correct: 1,
+                explanation: "Из уравнения реакции видно, что из 3 моль H₂ образуется 2 моль NH₃ (соотношение 3:2). Пропорция: 0.45 моль / 3 * 2 = 0.30 моль NH₃.",
+                vbeTip: "В уравнениях реакций коэффициенты всегда отражают точные стехиометрические отношения количеств веществ."
+            },
+            {
+                id: 12,
+                category: "Законы химии",
+                type: "single",
+                text: "В двух сосудах равного объема при одинаковых температуре и давлении содержатся разные газы: в первом сосуде пропан (C₃H₈), во втором — кислород (O₂). Каково соотношение числа молекул в этих сосудах?",
+                options: ["Молекул пропана больше в 3 раза", "Молекул кислорода больше в 5 раз", "Число молекул в сосудах абсолютно одинаково", "Зависит от плотности газов"],
+                correct: 2,
+                explanation: "Согласно закону Авогадро, в равных объемах различных газов при одинаковых условиях (температуре и давлении) содержится абсолютно одинаковое число молекул.",
+                vbeTip: "Это фундаментальное следствие закона Авогадро, часто проверяемое в качественных задачах."
+            },
+            {
+                id: 13,
+                category: "Законы химии",
+                type: "numeric",
+                text: "Опираясь на условия предыдущего вопроса (два сосуда одинакового объема при равных условиях с C₃H₈ и O₂), вычислите, во сколько раз общее число атомов в первом сосуде больше, чем во втором?",
+                correct: "5.5",
+                explanation: "Так как число молекул в сосудах одинаково, мы сравниваем число атомов в одной молекуле газов. Молекула пропана C₃H₈ содержит 11 атомов (3C + 8H). Молекула кислорода O₂ содержит 2 атома. Отношение количества атомов: 11 / 2 = 5.5 раза.",
+                vbeTip: "Разделяйте понятия 'число молекул' и 'общее число атомов' в газовых смесях!"
+            },
+            {
+                id: 14,
+                category: "Основные понятия и величины",
+                type: "single",
+                text: "Что в стехиометрических расчетах по химическому уравнению является абсолютно точными числами, не ограничивающими количество значащих цифр в ответе?",
+                options: ["Измеренная масса раствора", "Плотность газов", "Стехиометрические коэффициенты в уравнении реакции", "Показания лабораторных весов"],
+                correct: 2,
+                explanation: "Коэффициенты в химических уравнениях представляют собой точные теоретические математические соотношения и не имеют погрешности, поэтому они не влияют на правила округления значащих цифр.",
+                vbeTip: "Это важно знать, чтобы не пытаться урезать точность ответа из-за коэффициента 1 или 2 в уравнении."
+            },
+            {
+                id: 15,
+                category: "Основные понятия и величины",
+                type: "single",
+                text: "Чему равно количество вещества (моль) в порции меди массой 12.71 г? (Табличная масса меди Ar(Cu) = 63.55)",
+                options: ["0.2000 моль", "0.200 моль", "0.20 моль", "0.2 моль"],
+                correct: 0,
+                explanation: "n(Cu) = m / M = 12.71 г / 63.55 г/моль = 0.2000 моль. Исходные значения 12.71 и 63.55 имеют по 4 значащие цифры, поэтому в ответе должно быть ровно 4 значащих цифры (0.2000).",
+                vbeTip: "Сохраняйте значащие нули в ответе, чтобы подтвердить требуемую точность расчетов!"
+            },
+            {
+                id: 16,
+                category: "Интерпретация уравнений",
+                type: "single",
+                text: "Что означает понятие 'практический выход продукта' (Išeiga)?",
+                options: [
+                    "Отношение теоретической массы к практической, выраженное в процентах",
+                    "Разница между массой реагентов и продуктов",
+                    "Отношение реально полученного на практике количества вещества к теоретически рассчитанному по уравнению реакции",
+                    "Масса побочных продуктов химического процесса"
+                ],
+                correct: 2,
+                explanation: "Выход продукта (η) — это мера эффективности процесса, показывающая, какая доля от теоретически возможного количества вещества была реально синтезирована на практике с учетом потерь.",
+                vbeTip: "Формула выхода: η = (n_факт / n_теор) * 100%."
+            },
+            {
+                id: 17,
+                category: "Основные понятия и величины",
+                type: "single",
+                text: "Что представляет собой величина 1 а.е.м. (atominės masės vienetas)?",
+                options: [
+                    "Масса одного атома водорода",
+                    "Масса одного электрона",
+                    "1/12 массы атома изотопа углерода-12",
+                    "Средняя масса всех изотопов лития"
+                ],
+                correct: 2,
+                explanation: "Атомная единица массы (а.е.м.) — это внесистемная единица массы, принятая для выражения масс микрочастиц и равная ровно 1/12 массы изотопа углерода-12.",
+                vbeTip: "Это определение лежит в основе понятия относительной атомной массы Ar."
+            },
+            {
+                id: 18,
+                category: "Законы химии",
+                type: "numeric",
+                text: "При взаимодействии 4.00 г водорода с кислородом образовалось 36.02 г воды. Какая масса (г) кислорода вступила в реакцию согласно закону сохранения массы?",
+                correct: "32.02",
+                explanation: "По закону сохранения массы, масса исходных веществ равна массе продуктов: m(H₂) + m(O₂) = m(H₂O). Следовательно, m(O₂) = 36.02 г - 4.00 г = 32.02 г. Поскольку мы выполняли вычитание, ответ округляется по числу знаков после запятой (у обоих исходных чисел по 2 знака, значит и у ответа ровно 2 знака).",
+                vbeTip: "Закон сохранения массы — базовый стехиометрический инструмент на экзамене VBE!"
+            },
+            {
+                id: 19,
+                category: "Значащие цифры и погрешности",
+                type: "single",
+                text: "Ученик взвесил образец серы на весах с погрешностью 0.01 г и получил значение 3.20 г. Сколько значащих цифр содержится в этом результате измерения?",
+                options: ["Одна", "Две", "Три", "Четыре"],
+                correct: 2, // index 2 means "Три"
+                explanation: "Все цифры 3, 2 и 0 являются значащими. Ноль на конце десятичной дроби здесь указывает на точность взвешивания прибора (до сотых долей), поэтому он обязателен и является значащим.",
+                vbeTip: "Любые концевые нули после десятичной запятой всегда считаются значащими!"
+            },
+            {
+                id: 20,
+                category: "Основные понятия и величины",
+                type: "numeric",
+                text: "Вычислите молекулярную массу азотной кислоты (HNO₃) до сотых долей по таблице NŠA. (Ar(H)=1.01; Ar(N)=14.01; Ar(O)=16.00).",
+                correct: "63.02",
+                explanation: "M(HNO₃) = 1.01 + 14.01 + 3 * 16.00 = 63.02 г/моль.",
+                vbeTip: "Используйте массу водорода 1.01, а не 1.0, чтобы не потерять точность!"
+            },
+            {
+                id: 21,
+                category: "Интерпретация уравнений",
+                type: "single",
+                text: "В реакцию вступило 2.00 моль азота N₂ по уравнению: N₂ + 3H₂ -> 2NH₃. Практический выход аммиака составил 80.0%. Какое количество вещества (моль) аммиака реально выделилось?",
+                options: ["4.00 моль", "3.20 моль", "1.60 моль", "2.00 моль"],
+                correct: 1, // index 1 means "3.20 моль"
+                explanation: "Теоретически по уравнению из 2.00 моль азота должно получиться в 2 раза больше аммиака: n_теор = 2 * 2.00 = 4.00 моль. С учетом практического выхода (80.0%) фактическое количество вещества равно: n_факт = 4.00 * 0.800 = 3.20 моль.",
+                vbeTip: "Сначала всегда находите теоретический предел по уравнению, а затем умножайте на практический выход!"
+            },
+            {
+                id: 22,
+                category: "Законы химии",
+                type: "single",
+                text: "Чему равен объем (дм³) 2.00 моль любого идеального газа при стандартных условиях (STP) по программе VBE Литвы?",
+                options: ["44.8 дм³", "45.4 дм³", "22.7 дм³", "44.0 дм³"],
+                correct: 1, // index 1 means "45.4 дм³"
+                explanation: "По современным стандартам VBE Литвы молярный объем газа при STP равен 22.7 дм³/моль. Объем 2.00 моль идеального газа составит: V = n * V_m = 2.00 * 22.7 = 45.4 дм³.",
+                vbeTip: "Помните о константе 22.7! Она отличается от устаревшего значения 22.4."
+            },
+            {
+                id: 23,
+                category: "Значащие цифры и погрешности",
+                type: "numeric",
+                text: "Определите количество значащих цифр в значении массы: 1.005 г.",
+                correct: "4",
+                explanation: "Все цифры, отличные от нуля, всегда значащие. Нули, находящиеся внутри числа (между другими цифрами), также всегда являются значащими. В числе 1.005 четыре значащие цифры.",
+                vbeTip: "Простые тесты на значащие цифры помогают быстро набрать баллы."
+            },
+            {
+                id: 24,
+                category: "Значащие цифры и погрешности",
+                type: "numeric",
+                text: "Определите количество значащих цифр в значении массы: 0.0055 г.",
+                correct: "2",
+                explanation: "Нули в начале числа (перед первой отличной от нуля цифрой) служат лишь для указания разряда и не считаются значащими. Значащие цифры здесь только 5 и 5 (две цифры).",
+                vbeTip: "Будьте внимательны с нулями слева!"
+            },
+            {
+                id: 25,
+                category: "Законы химии",
+                type: "single",
+                text: "Какое давление (в Паскалях или барах) официально принято за стандартное при STP в современной программе по химии в Литве?",
+                options: ["101 325 Па (1 атм)", "100 000 Па (1 бар)", "150 000 Па", "10 000 Па"],
+                correct: 1,
+                explanation: "Современный стандарт IUPAC определяет стандартное давление при STP как ровно 100 000 Па (1 бар), что привело к изменению молярного объема газов с 22.4 до 22.7 дм³/моль.",
+                vbeTip: "Запомните это фундаментальное отличие литовского экзамена от старых учебников."
+            },
+            {
+                id: 26,
+                category: "Интерпретация уравнений",
+                type: "numeric",
+                text: "Для сжигания пропана по уравнению: C₃H₈ + 5O₂ -> 3CO₂ + 4H₂O взяли 0.200 моль пропана. Сколько моль кислорода потребуется для его полного сгорания?",
+                correct: "1.00",
+                explanation: "Соотношение по уравнению реакции C₃H₈ : O₂ = 1 : 5. На 0.200 моль пропана потребуется 0.200 * 5 = 1.00 моль O₂. Ответ записываем с тремя значащими цифрами (1.00) для сохранения исходной точности.",
+                vbeTip: "Всегда следите за сохранением точности значащих цифр в ответе."
+            },
+            {
+                id: 27,
+                category: "Интерпретация уравнений",
+                type: "numeric",
+                text: "Фактический выход продукта реакции составляет 75%. Сколько моль продукта необходимо рассчитать теоретически, чтобы фактически получить 3.0 моль вещества и компенсировать потери?",
+                correct: "4.0",
+                explanation: "n_теор = n_факт / η = 3.0 моль / 0.75 = 4.0 моль.",
+                vbeTip: "Задачи на компенсацию потерь («расчет в обратную сторону») — частый гость во II части VBE."
+            },
+            {
+                id: 28,
+                category: "Законы химии",
+                type: "single",
+                text: "Какое из утверждений верно описывает закон сохранения массы применительно к уравнению реакции?",
+                options: [
+                    "Общее число молекул до реакции всегда равно числу молекул после реакции",
+                    "Сумма масс исходных веществ всегда больше суммы масс продуктов из-за образования газов",
+                    "Число атомов каждого химического элемента до реакции строго равно числу его атомов после реакции",
+                    "Общий объем газов до реакции всегда равен объему газов после нее"
+                ],
+                correct: 2, // index 2: "Число атомов каждого химического элемента до реакции строго равно..."
+                explanation: "Закон сохранения массы на атомном уровне означает, что атомы не исчезают и не образуются вновь в ходе химической реакции, а лишь перегруппировываются. Поэтому число атомов каждого химического элемента в левой и правой частях химического уравнения всегда должно быть абсолютно равным.",
+                vbeTip: "Именно на этом принципе основывается процесс расстановки стехиометрических коэффициентов."
+            },
+            {
+                id: 29,
+                category: "Основные понятия и величины",
+                type: "numeric",
+                text: "Какова относительная молекулярная масса азотистой кислоты (HNO₂) по таблице NŠA? (Ar(H)=1.01; Ar(N)=14.01; Ar(O)=16.00).",
+                correct: "47.02",
+                explanation: "M(HNO₂) = 1.01 + 14.01 + 2 * 16.00 = 47.02 г/моль.",
+                vbeTip: "Следите за индексами и внимательно складывайте все элементы."
+            },
+            {
+                id: 30,
+                category: "Законы химии",
+                type: "single",
+                text: "Каков фундаментальный вывод из закона Авогадро для газов при одинаковых условиях?",
+                options: [
+                    "Все газы имеют одинаковую плотность",
+                    "Равные объемы различных газов содержат одинаковую массу",
+                    "1 моль любого газа занимает одинаковый объем при одинаковых условиях",
+                    "Все газы реагируют только в соотношении 1:1"
+                ],
+                correct: 2,
+                explanation: "Поскольку одинаковые объемы газов содержат одинаковое число молекул, следовательно, 1 моль любого газа (содержащий фиксированное число молекул N_A) при равных условиях будет занимать один и тот же объем (молярный объем V_m).",
+                vbeTip: "Это следствие позволяет легко проводить расчеты газов без знания их химической формулы."
+            }
+        ];
+
+        // State Management
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let confirmedAnswers = new Array(questions.length).fill(false); // trace which questions are completed
+        let topicScores = {};
+
+        // Start function
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderDotsMap();
+            loadQuestion();
+            searchElements(); // init elemental mass list
+        }
+
+        // Render dot map navigation
+        function renderDotsMap() {
+            const container = document.getElementById('dots-container');
+            container.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const dot = document.createElement('button');
+                dot.id = `dot-${i}`;
+                dot.className = "w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center border text-slate-400 bg-slate-50 border-slate-200 hover:border-indigo-400";
+                dot.innerText = i + 1;
+                dot.onclick = () => jumpToQuestion(i);
+                container.appendChild(dot);
+            }
+            updateDotsStatus();
+        }
+
+        // Update dot colors based on state
+        function updateDotsStatus() {
+            for (let i = 0; i < questions.length; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (!dot) continue;
+
+                // Active dot outline
+                if (i === currentQuestionIndex) {
+                    dot.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-1');
+                } else {
+                    dot.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-1');
+                }
+
+                // Color coding based on validation
+                if (confirmedAnswers[i]) {
+                    const isCorrect = validateAnswer(i, userAnswers[i]);
+                    if (isCorrect) {
+                        dot.className = "w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center bg-emerald-500 text-white border-emerald-600 shadow-sm shadow-emerald-500/10";
+                    } else {
+                        dot.className = "w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center bg-rose-500 text-white border-rose-600 shadow-sm shadow-rose-500/10";
+                    }
+                } else if (userAnswers[i] !== null) {
+                    // Answered but not confirmed yet
+                    dot.className = "w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center bg-amber-400 text-slate-900 border-amber-500";
+                } else {
+                    // Unvisited/Unanswered
+                    dot.className = "w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100";
+                }
+            }
+        }
+
+        // Jump directly to a question
+        function jumpToQuestion(index) {
+            currentQuestionIndex = index;
+            loadQuestion();
+            updateDotsStatus();
+        }
+
+        // Validate any answer on the fly
+        function validateAnswer(qIndex, answer) {
+            const q = questions[qIndex];
+            if (q.type === 'single') {
+                return parseInt(answer) === q.correct;
+            } else if (q.type === 'numeric') {
+                if (!answer) return false;
+                return answer.trim().replace(',', '.') === q.correct;
+            } else if (q.type === 'multi') {
+                if (!Array.isArray(answer)) return false;
+                if (answer.length !== q.correct.length) return false;
+                return answer.every(val => q.correct.includes(val));
+            }
+            return false;
+        }
+
+        // Load current question to UI
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Set text & progress
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-index-label').innerText = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+            document.getElementById('progress-bar-fill').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.text;
+
+            // Render Answers
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+
+            const isAlreadyConfirmed = confirmedAnswers[currentQuestionIndex];
+
+            if (q.type === 'single') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `w-full text-left p-4 rounded-xl border transition-all flex items-center gap-3 text-sm sm:text-base ${
+                        userAnswers[currentQuestionIndex] === idx 
+                        ? 'bg-indigo-50 border-indigo-400 font-medium text-indigo-900' 
+                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    }`;
+                    btn.disabled = isAlreadyConfirmed;
+                    
+                    const radioCircle = document.createElement('div');
+                    radioCircle.className = `w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                        userAnswers[currentQuestionIndex] === idx 
+                        ? 'border-indigo-600 bg-indigo-600 text-white' 
+                        : 'border-slate-300 bg-white'
+                    }`;
+                    if (userAnswers[currentQuestionIndex] === idx) {
+                        radioCircle.innerHTML = '<div class="w-2 h-2 rounded-full bg-white"></div>';
+                    }
+
+                    const optText = document.createElement('span');
+                    optText.innerText = opt;
+
+                    btn.appendChild(radioCircle);
+                    btn.appendChild(optText);
+                    
+                    btn.onclick = () => {
+                        userAnswers[currentQuestionIndex] = idx;
+                        loadQuestion(); // reload to refresh visual selection
+                        updateDotsStatus();
+                    };
+                    answersContainer.appendChild(btn);
+                });
+            } else if (q.type === 'multi') {
+                q.options.forEach((opt, idx) => {
+                    const currentSelection = Array.isArray(userAnswers[currentQuestionIndex]) ? userAnswers[currentQuestionIndex] : [];
+                    const isSelected = currentSelection.includes(idx);
+
+                    const btn = document.createElement('button');
+                    btn.className = `w-full text-left p-4 rounded-xl border transition-all flex items-center gap-3 text-sm sm:text-base ${
+                        isSelected 
+                        ? 'bg-indigo-50 border-indigo-400 font-medium text-indigo-900' 
+                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    }`;
+                    btn.disabled = isAlreadyConfirmed;
+
+                    const checkboxSquare = document.createElement('div');
+                    checkboxSquare.className = `w-5 h-5 rounded border flex items-center justify-center shrink-0 ${
+                        isSelected 
+                        ? 'border-indigo-600 bg-indigo-600 text-white' 
+                        : 'border-slate-300 bg-white'
+                    }`;
+                    if (isSelected) {
+                        checkboxSquare.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                    }
+
+                    const optText = document.createElement('span');
+                    optText.innerText = opt;
+
+                    btn.appendChild(checkboxSquare);
+                    btn.appendChild(optText);
+
+                    btn.onclick = () => {
+                        let sel = Array.isArray(userAnswers[currentQuestionIndex]) ? [...userAnswers[currentQuestionIndex]] : [];
+                        if (sel.includes(idx)) {
+                            sel = sel.filter(v => v !== idx);
+                        } else {
+                            sel.push(idx);
+                        }
+                        userAnswers[currentQuestionIndex] = sel;
+                        loadQuestion();
+                        updateDotsStatus();
+                    };
+                    answersContainer.appendChild(btn);
+                });
+            } else if (q.type === 'numeric') {
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col gap-2 w-full max-w-xs";
+
+                const input = document.createElement('input');
+                input.type = "text";
+                input.placeholder = "Введите число (например: 22.7 или 73.89)";
+                input.className = "w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-lg";
+                input.value = userAnswers[currentQuestionIndex] || '';
+                input.disabled = isAlreadyConfirmed;
+                input.oninput = (e) => {
+                    userAnswers[currentQuestionIndex] = e.target.value;
+                    updateDotsStatus();
+                };
+
+                const helpText = document.createElement('p');
+                helpText.className = "text-xs text-slate-400";
+                helpText.innerText = "В качестве разделителя используйте точку или запятую.";
+
+                wrapper.appendChild(input);
+                wrapper.appendChild(helpText);
+                answersContainer.appendChild(wrapper);
+            }
+
+            // Show/Hide Explanation Panel and check button state
+            const submitBtn = document.getElementById('submit-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const explanationCard = document.getElementById('explanation-card');
+            const statusMessage = document.getElementById('answer-status-message');
+
+            if (isAlreadyConfirmed) {
+                submitBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                
+                // Show explanation
+                explanationCard.classList.remove('hidden');
+                document.getElementById('explanation-text').innerText = q.explanation;
+                
+                if (q.vbeTip) {
+                    document.getElementById('vbe-tip-box').classList.remove('hidden');
+                    document.getElementById('vbe-tip-text').innerText = q.vbeTip;
+                } else {
+                    document.getElementById('vbe-tip-box').classList.add('hidden');
+                }
+
+                // Show Correct / Incorrect label
+                statusMessage.classList.remove('hidden');
+                const isCorrect = validateAnswer(currentQuestionIndex, userAnswers[currentQuestionIndex]);
+                if (isCorrect) {
+                    statusMessage.className = "text-sm font-semibold text-emerald-600 flex items-center gap-1.5";
+                    statusMessage.innerHTML = '<i class="fa-solid fa-circle-check"></i> Ответ правильный!';
+                } else {
+                    statusMessage.className = "text-sm font-semibold text-rose-600 flex items-center gap-1.5";
+                    statusMessage.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Неверно! Правильный ответ: ${formatCorrectAnswer(q)}`;
+                }
+            } else {
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                explanationCard.classList.add('hidden');
+                statusMessage.classList.add('hidden');
+            }
+            updateDotsStatus();
+        }
+
+        // Helper to formatting the correct answer string for display
+        function formatCorrectAnswer(q) {
+            if (q.type === 'single') {
+                return `"${q.options[q.correct]}"`;
+            } else if (q.type === 'numeric') {
+                return `"${q.correct}"`;
+            } else if (q.type === 'multi') {
+                return q.correct.map(idx => `"${q.options[idx]}"`).join(', ');
+            }
+            return "";
+        }
+
+        // Check/Submit Answer
+        function submitAnswer() {
+            const currentAnswer = userAnswers[currentQuestionIndex];
+            if (currentAnswer === null || currentAnswer === '' || (Array.isArray(currentAnswer) && currentAnswer.length === 0)) {
+                const card = document.getElementById('question-card');
+                card.classList.add('animate-bounce');
+                setTimeout(() => card.classList.remove('animate-bounce'), 850);
+                return;
+            }
+
+            confirmedAnswers[currentQuestionIndex] = true;
+            
+            // Calculate real-time score
+            if (validateAnswer(currentQuestionIndex, currentAnswer)) {
+                score++;
+            }
+
+            loadQuestion();
+        }
+
+        // Go to next question
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // View final evaluation screen
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // Set final score
+            document.getElementById('score-text').innerText = `${score} / ${questions.length}`;
+            const pct = Math.round((score / questions.length) * 100);
+            document.getElementById('percentage-text').innerText = `${pct}% правильных ответов`;
+
+            // Calculate ranks matching official VBE grading schema scale
+            let rank = "";
+            let rankColor = "";
+            if (pct >= 86) {
+                rank = "Идеально (100-90 VBE баллов)";
+                rankColor = "text-emerald-600 font-bold";
+            } else if (pct >= 70) {
+                rank = "Высокий уровень (89-75 VBE баллов)";
+                rankColor = "text-indigo-600 font-bold";
+            } else if (pct >= 50) {
+                rank = "Средний уровень (74-50 VBE баллов)";
+                rankColor = "text-amber-600 font-bold";
+            } else {
+                rank = "Требуется повторение материала!";
+                rankColor = "text-rose-600 font-bold";
+            }
+            document.getElementById('vbe-rank-text').innerText = rank;
+            document.getElementById('vbe-rank-text').className = `text-xl sm:text-2xl mt-2 ${rankColor}`;
+
+            // Analyze weak topics
+            const analytics = {};
+            questions.forEach((q, idx) => {
+                if (!analytics[q.category]) {
+                    analytics[q.category] = { total: 0, correct: 0 };
+                }
+                analytics[q.category].total++;
+                if (validateAnswer(idx, userAnswers[idx])) {
+                    analytics[q.category].correct++;
+                }
+            });
+
+            // Find weakest category
+            let weakestTopic = "";
+            let minPct = 101;
+            
+            const breakdownContainer = document.getElementById('category-breakdown-container');
+            breakdownContainer.innerHTML = '';
+
+            for (const cat in analytics) {
+                const total = analytics[cat].total;
+                const corr = analytics[cat].correct;
+                const catPct = Math.round((corr / total) * 100);
+
+                if (catPct < minPct) {
+                    minPct = catPct;
+                    weakestTopic = cat;
+                }
+
+                // Render Progress bar for category
+                const barWrapper = document.createElement('div');
+                barWrapper.className = "flex flex-col gap-1.5";
+                barWrapper.innerHTML = `
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="font-medium text-slate-700">${cat}</span>
+                        <span class="font-bold text-slate-900">${corr} из ${total} (${catPct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500 ${
+                            catPct >= 80 ? 'bg-emerald-500' : catPct >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                        }" style="width: ${catPct}%"></div>
+                    </div>
+                `;
+                breakdownContainer.appendChild(barWrapper);
+            }
+
+            document.getElementById('weakest-topic-text').innerText = minPct === 100 ? "Все темы усвоены на 100%!" : weakestTopic;
+        }
+
+        // Restart
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            confirmedAnswers = new Array(questions.length).fill(false);
+            
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderDotsMap();
+            loadQuestion();
+        }
+
+        // Clear Notepad
+        function clearNotepad() {
+            document.getElementById('notepad').value = '';
+        }
+
+        // Help Modal toggle
+        function toggleHelpModal() {
+            const modal = document.getElementById('help-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // ELEMENT SEARCH FUNCTION
+        function searchElements() {
+            const query = document.getElementById('mass-search').value.toLowerCase().trim();
+            const listContainer = document.getElementById('elements-list');
+            listContainer.innerHTML = '';
+
+            const filtered = atomicElements.filter(el => 
+                el.symbol.toLowerCase().includes(query) || 
+                el.name.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '<span class="text-xs text-slate-400 p-2">Ничего не найдено</span>';
+                return;
+            }
+
+            filtered.forEach(el => {
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center p-2 rounded bg-slate-50 border border-slate-100 text-xs hover:bg-slate-100 transition-colors";
+                row.innerHTML = `
+                    <span class="font-semibold text-indigo-700">${el.symbol} <span class="font-normal text-slate-500">(${el.name})</span></span>
+                    <span class="font-mono font-bold text-slate-900">${el.mass.toFixed(2)}</span>
+                `;
+                // Clicking inserts mass to calculator
+                row.style.cursor = 'pointer';
+                row.onclick = () => {
+                    appendCalc(el.mass.toFixed(2));
+                };
+                listContainer.appendChild(row);
+            });
+        }
+
+        // CHEMISTRY CALCULATOR LOGIC
+        let calcInput = "";
+        function appendCalc(val) {
+            calcInput += val;
+            updateCalcDisplay();
+        }
+        function clearCalc() {
+            calcInput = "";
+            updateCalcDisplay();
+        }
+        function calculateResult() {
+            try {
+                let sanitized = calcInput.replace(/×/g, '*').replace(/÷/g, '/');
+                let res = eval(sanitized);
+                if (typeof res === 'number') {
+                    if (res % 1 !== 0) {
+                        res = parseFloat(res.toFixed(6));
+                    }
+                }
+                calcInput = String(res);
+            } catch (e) {
+                calcInput = "Ошибка";
+            }
+            updateCalcDisplay();
+        }
+        function updateCalcDisplay() {
+            let displayVal = calcInput || "0";
+            let parsed = parseFloat(displayVal);
+            if (!isNaN(parsed) && (Math.abs(parsed) >= 1e6 || (Math.abs(parsed) > 0 && Math.abs(parsed) < 1e-4)) && !displayVal.includes('+') && !displayVal.includes('-') && !calcInput.endsWith('.') && !calcInput.includes('/') && !calcInput.includes('*')) {
+                displayVal = parsed.toExponential(4);
+            }
+            document.getElementById('calc-display').value = displayVal;
+        }
+        function applyQuickConvert(op) {
+            try {
+                let sanitized = calcInput.replace(/×/g, '*').replace(/÷/g, '/');
+                let currentVal = parseFloat(eval(sanitized) || 0);
+                if (isNaN(currentVal)) return;
+
+                if (op === 'toV') {
+                    calcInput = String(parseFloat((currentVal * 22.7).toFixed(6)));
+                } else if (op === 'toN_gas') {
+                    calcInput = String(parseFloat((currentVal / 22.7).toFixed(6)));
+                } else if (op === 'toParticles') {
+                    calcInput = String(currentVal * 6.022e23);
+                } else if (op === 'toMoles') {
+                    calcInput = String(currentVal / 6.022e23);
+                }
+                updateCalcDisplay();
+            } catch(e) {
+                calcInput = "Ошибка";
+                updateCalcDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
